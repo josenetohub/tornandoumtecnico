@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 320" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bgGrad3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0c0a1a"/>
+      <stop offset="100%" stop-color="#030209"/>
+    </linearGradient>
+    <filter id="glow3" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="5" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+  </defs>
+
+  <rect width="400" height="320" rx="16" fill="url(#bgGrad3)" stroke="#8338EC" stroke-width="1.5" stroke-opacity="0.4"/>
+
+  <!-- Piso -->
+  <line x1="40" y1="280" x2="360" y2="280" stroke="#8338EC" stroke-width="1.5" stroke-opacity="0.3"/>
+
+  <!-- Badge Superior -->
+  <rect x="25" y="20" width="180" height="26" rx="6" fill="#8338EC" fill-opacity="0.15" stroke="#8338EC" stroke-width="1"/>
+  <text x="35" y="37" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="700" fill="#C084FC">ETAPA 03 // EQUILÍBRIO</text>
+
+  <!-- Aluno Caminhando com Livro na Cabeça -->
+  <g transform="translate(140, 25)">
+    <!-- Aura de Equilíbrio / Alinhamento Vertical -->
+    <line x1="60" y1="35" x2="60" y2="255" stroke="#8338EC" stroke-width="1" stroke-dasharray="3 3" opacity="0.6"/>
+
+    <!-- Livro / Apostila no Topo da Cabeça -->
+    <g transform="translate(25, 45)">
+      <rect x="0" y="0" width="70" height="14" rx="2" fill="#8338EC" stroke="#00F5D4" stroke-width="1.5" filter="url(#glow3)"/>
+      <rect x="4" y="2" width="62" height="10" rx="1" fill="#FFFFFF"/>
+      <line x1="8" y1="7" x2="60" y2="7" stroke="#3A86FF" stroke-width="1"/>
+      <!-- Símbolo de Backup 3-2-1 -->
+      <text x="18" y="10" font-family="'JetBrains Mono', monospace" font-size="7" font-weight="800" fill="#8338EC">BACKUP 3-2-1</text>
+    </g>
+
+    <!-- Indicador de Equilíbrio (Nível) -->
+    <path d="M12 52 L108 52" stroke="#00F5D4" stroke-width="1" stroke-dasharray="2 2"/>
+    <circle cx="60" cy="52" r="3" fill="#00F5D4"/>
+
+    <!-- Cabeça (Postura ereta, queixo alinhado) -->
+    <circle cx="60" cy="80" r="20" fill="#E2E8F0"/>
+    <path d="M46 72 C46 62, 74 62, 74 72" fill="#0F172A"/>
+    <!-- Expressão de Foco Total -->
+    <circle cx="68" cy="78" r="2.5" fill="#0F172A"/>
+    <line x1="66" y1="87" x2="72" y2="87" stroke="#0F172A" stroke-width="1.5" stroke-linecap="round"/>
+
+    <!-- Pescoço & Tronco Postura Firme -->
+    <rect x="56" y="98" width="8" height="10" fill="#E2E8F0"/>
+    <path d="M42 108 L78 108 L74 175 L46 175 Z" fill="#8338EC" filter="url(#glow3)"/>
+    <path d="M45 108 L75 108 L72 175 L48 175 Z" fill="#6D28D9"/>
+
+    <!-- Braços levemente abertos para equilibrar -->
+    <path d="M42 115 L18 145 L8 152" stroke="#C084FC" stroke-width="6" stroke-linecap="round" fill="none"/>
+    <circle cx="8" cy="152" r="4" fill="#E2E8F0"/>
+
+    <path d="M78 115 L102 145 L112 152" stroke="#C084FC" stroke-width="6" stroke-linecap="round" fill="none"/>
+    <circle cx="112" cy="152" r="4" fill="#E2E8F0"/>
+
+    <!-- Pernas Caminhando com Cuidado (Uma à frente, uma atrás) -->
+    <!-- Perna dianteira -->
+    <path d="M50 175 L62 215 L66 252 L78 254" stroke="#1E293B" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <rect x="64" y="248" width="22" height="8" rx="3" fill="#00F5D4"/>
+
+    <!-- Perna traseira dando o passo -->
+    <path d="M68 175 L46 210 L38 245 L26 248" stroke="#0F172A" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <rect x="20" y="244" width="20" height="8" rx="3" fill="#8338EC"/>
+
+    <!-- Setas de Movimento Lento -->
+    <g transform="translate(100, 200)">
+      <path d="M0 10 L25 10" stroke="#00F5D4" stroke-width="2"/>
+      <polygon points="23,6 31,10 23,14" fill="#00F5D4"/>
+      <text x="-5" y="0" font-family="'JetBrains Mono', monospace" font-size="8" font-weight="700" fill="#00F5D4">PASSO LENTO</text>
+    </g>
+  </g>
+</svg>
