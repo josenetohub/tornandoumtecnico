@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OPERAÇÃO REBOOT // Central de Comando — Informática para Internet (E.E. José Mamede de Aquino)</title>
+  
+  <!-- Fontes Google -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@600;700;800&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet" />
+  
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/print.css" />
+</head>
+<body class="deck-mode">
+
+  <!-- Papel de Parede Tecnológico Animado (Live Cyber Wallpaper & Cyber Grid) -->
+  <div class="cyber-wallpaper-container" aria-hidden="true">
+    <!-- Camada 1: Orbes de Luz Líquida em Movimento Contínuo -->
+    <div class="cyber-bg-orb orb-1"></div>
+    <div class="cyber-bg-orb orb-2"></div>
+    <div class="cyber-bg-orb orb-3"></div>
+    <div class="cyber-bg-orb orb-4"></div>
+    
+    <!-- Camada 2: Grade 3D Cibernética e Grade 2D Deslizante -->
+    <div class="cyber-perspective-grid"></div>
+    <div class="cyber-background-grid"></div>
+
+    <!-- Camada 3: Feixe de Radar / Sonar Rotativo Contínuo -->
+    <div class="cyber-radar-sweeper"></div>
+
+    <!-- Camada 4: Laser de Varredura Horizontal -->
+    <div class="cyber-laser-beam"></div>
+
+    <!-- Camada 5: Canvas Interativo de Partículas, Nós e Telemetria -->
+    <canvas id="cyber-wallpaper-canvas"></canvas>
+
+    <!-- Camada 6: Linhas de Varredura CRT / Scanlines Suaves -->
+    <div class="cyber-scanlines"></div>
+  </div>
+
+  <!-- Canvas de Confetti da Vitória -->
+  <canvas id="celebration-confetti-canvas"></canvas>
+
+  <!-- ========================================================
+       BARRA SUPERIOR FIXA (50px)
+       ======================================================== -->
+  <header class="topbar-deck">
+    <!-- Marca Curta -->
+    <div class="topbar-brand">
+      <span class="topbar-logo-icon">⚡</span>
+      <span class="topbar-title">OPERAÇÃO REBOOT</span>
+      <span class="topbar-subtitle">1º Ano // E.E. José Mamede de Aquino</span>
+    </div>
+
+    <!-- Progresso das 5 Estações (Bancadas) com Pulsos de Status -->
+    <div class="topbar-digits-group" title="Status das 5 Estações de Bancada">
+      <span class="topbar-digits-label">BANCADAS:</span>
+      <div id="topbar-slot-1" class="topbar-digit-box locked"><span class="node-pip"></span>E01</div>
+      <div id="topbar-slot-2" class="topbar-digit-box locked"><span class="node-pip"></span>E02</div>
+      <div id="topbar-slot-3" class="topbar-digit-box locked"><span class="node-pip"></span>E03</div>
+      <div id="topbar-slot-4" class="topbar-digit-box locked"><span class="node-pip"></span>E04</div>
+      <div id="topbar-slot-5" class="topbar-digit-box locked"><span class="node-pip"></span>E05</div>
+    </div>
+
+    <!-- Mini-Widgets de Sistema Vivo (HUD Telemetria em Tempo Real) -->
+    <div class="topbar-hud-telemetry" title="Monitor de Telemetria do Laboratório">
+      <div class="hud-stat-chip">
+        <span class="hud-stat-label">CPU</span>
+        <div class="hud-pulse-bar"><span class="hud-pulse-fill" id="hud-cpu-bar"></span></div>
+        <span class="hud-stat-val" id="hud-cpu-val">42%</span>
+      </div>
+      <div class="hud-stat-chip">
+        <span class="hud-stat-label">I/O</span>
+        <span class="hud-blink-dot" id="hud-io-dot"></span>
+        <span class="hud-stat-val">BUS</span>
+      </div>
+      <div class="hud-stat-chip">
+        <span class="hud-stat-label">NET</span>
+        <span class="hud-stat-val text-cyan" id="hud-net-val">128 kb/s</span>
+      </div>
+      <div class="hud-stat-chip hud-chip-ports">
+        <span class="hud-stat-label">NÓS</span>
+        <span class="hud-stat-val text-emerald">5 ATIVOS</span>
+      </div>
+    </div>
+
+    <!-- Ferramentas à Direita -->
+    <div class="topbar-right-tools">
+      <!-- Botão Quebra-Gelo // 3 Minigames de Sala -->
+      <button id="btn-icebreaker-toggle" class="btn-topbar-icebreaker" onclick="window.icebreakerSystem ? window.icebreakerSystem.toggle() : null" title="Minigames de Sala // Quebra-Gelo (3 Jogos Rápidos para Projetor)">
+        <span class="btn-ib-icon">⚡</span> Quebra-Gelo
+      </button>
+
+      <!-- Botão Desempenho / Animações On/Off -->
+      <button id="btn-toggle-motion" class="icon-btn active" title="Efeitos Visuais e Telemetria: Ativos (Clique para Modo Leve/Desempenho)" onclick="window.cyberWallpaper ? window.cyberWallpaper.toggleMotion() : null">⚡</button>
+
+      <!-- Cronômetro (Padrão 75 min) -->
+      <div class="topbar-timer-chip">
+        <span id="topbar-timer-display" class="timer-clock">75:00</span>
+        <button id="topbar-timer-pause" class="timer-play-btn" title="Pausar / Retomar">⏸</button>
+      </div>
+
+      <!-- Trilha Sonora da Tela Inicial -->
+      <button id="topbar-music-toggle" class="icon-btn active" title="Trilha Sonora: Tela Inicial (On/Off)" onclick="if(window.soundtrackSystem) window.soundtrackSystem.togglePlay()">🎵</button>
+
+      <!-- Áudio / Efeitos Sonoros -->
+      <button id="topbar-audio-toggle" class="icon-btn active" title="Som Ligado/Desligado">🔊</button>
+
+      <!-- Painel do Professor -->
+      <button class="icon-btn" onclick="window.teacherPanel.toggle()" title="Painel do Professor (Ctrl+Shift+P)">⚙️</button>
+    </div>
+  </header>
+
+  <!-- Elementos de Áudio da Trilha Sonora (Menu Inicial & Missão) -->
+  <audio id="bgm-menu-audio" loop preload="auto" src="musicas/Menu Music.mp3"></audio>
+  <audio id="bgm-mission-audio" loop preload="auto" src="musicas/Techno game mix.mp3"></audio>
+
+  <!-- ========================================================
+       PALCO PRINCIPAL DOS 8 SLIDES (100dvh, ZERO ROLAGEM)
+       ======================================================== -->
+  <main class="deck-stage">
+
+    <!-- ========================================================
+         SLIDE 1: CAPA & CONVOCAÇÃO
+         ======================================================== -->
+    <section id="slide-1" class="slide-frame active-slide">
+      <div class="slide-hero-single-col flex-center-y">
+        <span class="deck-tag">GUIA DE COMANDO & RECUPERAÇÃO // 1º ANO</span>
+        <h1 class="deck-hero-title">OPERAÇÃO <span class="text-cyan">REBOOT</span></h1>
+        <p class="deck-hero-desc">
+          Informática para Internet — Escola Estadual José Mamede de Aquino
+        </p>
+
+        <div class="deck-card-bullets">
+          <div class="bullet-item">
+            <span class="bullet-icon">📦</span>
+            <p><strong>Dinâmica Física na Sala:</strong> As atividades pesadas e materiais práticos estão nas pastas de cada bancada.</p>
+          </div>
+          <div class="bullet-item">
+            <span class="bullet-icon">📖</span>
+            <p><strong>Apoio & Pesquisa:</strong> Usem esta tela como bússola de comando e consultem as apostilas sempre que houver dúvida.</p>
+          </div>
+          <div class="bullet-item">
+            <span class="bullet-icon">🔐</span>
+            <p><strong>Chaves do Cofre:</strong> Cumpram as 5 etapas para desvendar as duas senhas mestras do 2º Ano!</p>
+          </div>
+        </div>
+
+        <!-- Barra de Trilha Sonora da Tela Inicial (Menu Music Obrigatória) -->
+        <div class="deck-soundtrack-bar">
+          <div class="soundtrack-badge-group">
+            <span id="soundtrack-wave-icon" class="soundtrack-wave-icon">🎵</span>
+            <div class="soundtrack-meta">
+              <div class="soundtrack-title-row">
+                <span class="soundtrack-tag">TRILHA DA TELA INICIAL // MENU</span>
+                <span id="soundtrack-status-badge" class="tech-badge badge-success">MENU MUSIC ATIVA</span>
+                <span id="soundtrack-time-stamp" class="tech-badge" style="font-size: 0.68rem; color: var(--color-cyan);">00:00 / 03:40</span>
+              </div>
+              <span id="soundtrack-name-label" class="soundtrack-name" title="Trilha Sonora Oficial da Tela Inicial">Menu Music (Trilha Oficial da Tela Inicial)</span>
+            </div>
+          </div>
+          <div class="soundtrack-actions">
+            <button id="soundtrack-play-toggle" class="btn btn-sm btn-outline soundtrack-btn" title="Pausar / Tocar Menu Music" onclick="if(window.soundtrackSystem) window.soundtrackSystem.togglePlay()">
+              <span id="soundtrack-icon">⏸</span>
+            </button>
+            <div class="soundtrack-vol-wrap">
+              <span style="font-size: 0.72rem; color: var(--text-muted);">🔈</span>
+              <input type="range" id="soundtrack-vol-slider" min="0" max="1" step="0.05" value="0.35" class="soundtrack-slider" title="Ajustar Volume da Trilha" oninput="if(window.soundtrackSystem) window.soundtrackSystem.setVolume(this.value)" />
+              <span style="font-size: 0.72rem; color: var(--text-muted);">🔊</span>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn btn-primary btn-lg" style="margin-top: 0.5rem; padding: 0.95rem 2.5rem; font-size: 1.15rem;" onclick="window.slideDeck.goToSlide(2)">
+          INICIAR MISSÃO DE BANCADA ▶
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================
+         SLIDE 2: COMO SE ORGANIZAR NA EQUIPE
+         ======================================================== -->
+    <section id="slide-2" class="slide-frame">
+      <div class="slide-header-box" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+        <div>
+          <span class="deck-tag">DINÂMICA DE SALA & METODOLOGIA ATIVA</span>
+          <h2 class="slide-main-title">Organização da Equipe na Bancada</h2>
+          <p class="slide-sub-title">A divisão de funções garante que o grupo debata, pesquise e cumpra os prazos:</p>
+        </div>
+        <div>
+          <button class="btn btn-sm btn-outline btn-listen-mission" onclick="if(window.voiceCueSystem) window.voiceCueSystem.playGeneralOrientationsAudio()" title="Ouvir Narração Oficial das Orientações Gerais do Jogo">
+            📢 Ouvir Orientações Gerais
+          </button>
+        </div>
+      </div>
+
+      <div class="deck-roles-grid">
+        <!-- Líder -->
+        <div class="deck-role-card role-border-cyan">
+          <div>
+            <div class="deck-role-icon">⏱️</div>
+            <h3 class="deck-role-title">Líder & Cronômetro</h3>
+            <p class="deck-role-desc">Acompanha o tempo restante na tela e lê os comandos da pasta física em voz alta.</p>
+          </div>
+          <div class="deck-role-footer">
+            <span class="tech-badge badge-info">Coordenação & Prazos</span>
+          </div>
+        </div>
+
+        <!-- Pesquisador -->
+        <div class="deck-role-card role-border-blue">
+          <div>
+            <div class="deck-role-icon">📖</div>
+            <h3 class="deck-role-title">Pesquisador de Apostila</h3>
+            <p class="deck-role-desc">Localiza conceitos, tabelas e definições técnicas nas apostilas e anotações.</p>
+          </div>
+          <div class="deck-role-footer">
+            <span class="tech-badge" style="color: var(--color-blue); border-color: rgba(58, 134, 255, 0.4);">Pesquisa & Teoria</span>
+          </div>
+        </div>
+
+        <!-- Técnico -->
+        <div class="deck-role-card role-border-amber">
+          <div>
+            <div class="deck-role-icon">🛠️</div>
+            <h3 class="deck-role-title">Técnico de Bancada</h3>
+            <p class="deck-role-desc">Manuseia as ferramentas, examina componentes reais e lidera os testes práticos.</p>
+          </div>
+          <div class="deck-role-footer">
+            <span class="tech-badge badge-alert">Prática & Montagem</span>
+          </div>
+        </div>
+
+        <!-- Operador -->
+        <div class="deck-role-card role-border-purple">
+          <div>
+            <div class="deck-role-icon">💻</div>
+            <h3 class="deck-role-title">Operador do Terminal</h3>
+            <p class="deck-role-desc">Acompanha os slides, valida as etapas e opera o Cofre Central no encerramento.</p>
+          </div>
+          <div class="deck-role-footer">
+            <span class="tech-badge" style="color: var(--color-purple); border-color: rgba(131, 56, 236, 0.4);">Terminal & Cofre</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="deck-bottom-banner">
+        <span>💡 <strong>Regra de Ouro:</strong> Ninguém trabalha isolado. Todas as respostas da pasta devem ser debatidas pela bancada!</span>
+        <button class="btn btn-primary" onclick="window.slideDeck.goToSlide(3)">
+          Avançar para Estação 01 ▶
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================
+         SLIDE 3: ESTAÇÃO 01 — BANCADA DE AUTÓPSIA (HARDWARE)
+         ======================================================== -->
+    <section id="slide-3" class="slide-frame">
+      <div class="station-slide-header">
+        <div>
+          <span class="deck-tag">ESTAÇÃO 01 // APOIO DE BANCADA</span>
+          <h2 class="slide-main-title">Etapa 01 — Bancada de Autópsia (Hardware)</h2>
+        </div>
+        <div class="station-header-tools">
+          <!-- Controle de Volume na Tela de Desafio -->
+          <div class="station-vol-control" title="Controle de Volume da Trilha Sonora">
+            <span class="station-vol-icon">🎵</span>
+            <span class="station-vol-label">VOL</span>
+            <input type="range" min="0" max="1" step="0.05" value="0.35" class="soundtrack-slider station-vol-slider" oninput="if(window.soundtrackSystem) window.soundtrackSystem.setVolume(this.value)" />
+          </div>
+          <!-- Botão da Postura Corporal da Rodada -->
+          <button class="btn btn-sm btn-stance" onclick="window.stanceSystem.openStance(1)" title="Ver Postura Corporal Obrigatória da Rodada">
+            🤸 Postura da Rodada
+          </button>
+          <!-- Botão de Locução da Missão -->
+          <button class="btn btn-sm btn-outline btn-listen-mission" onclick="if(window.voiceCueSystem) window.voiceCueSystem.playMissionAudio(1)" title="Ouvir Narração Oficial da Missão da Bancada 01">
+            📢 Ouvir Missão
+          </button>
+          <div class="station-digit-indicator">
+            <span id="stage-badge-1" class="tech-badge badge-info">EM ANDAMENTO</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="station-mission-container">
+        <div class="station-mission-card">
+          <div class="station-mission-badge-row">
+            <span class="tech-badge badge-warning">🎯 MISSÃO OPERACIONAL DA BANCADA</span>
+            <span class="tech-badge badge-info">CASOS CLÍNICOS & APOSTILA</span>
+          </div>
+
+          <div class="station-mission-text">
+            Analisar os 4 casos clínicos e corrigir as armadilhas conceituais na apostila para identificar peça, causa raiz e solução.
+          </div>
+
+          <div class="station-mission-footer">
+            <button id="hint-btn-s3" class="deck-hint-toggle" onclick="window.slideDeck.toggleHint('s3')">
+              📖 Dica de Consulta na Apostila ▼
+            </button>
+            <div id="hint-drawer-s3" class="deck-hint-box" style="display: none;">
+              <strong>Apostila 1º Ano — Hardware (Pág. 14 a 22):</strong> Pesquisem a tabela de bipes da BIOS, a função dos dissipadores/pasta térmica e as tensões da fonte ATX.
+            </div>
+
+            <!-- Botão de Conclusão / Revelação de Dígitos -->
+            <button id="btn-stage-1" class="btn btn-primary btn-lg station-validate-btn" onclick="window.slideDeck.handleStageButtonClick(1)">
+              Validar Conclusão da Etapa na Bancada
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================
+         SLIDE 4: ESTAÇÃO 02 — MALETA DE SOBREVIVÊNCIA (FERRAMENTAS E PREVENÇÃO)
+         ======================================================== -->
+    <section id="slide-4" class="slide-frame">
+      <div class="station-slide-header">
+        <div>
+          <span class="deck-tag">ESTAÇÃO 02 // APOIO DE BANCADA</span>
+          <h2 class="slide-main-title">Etapa 02 — Maleta de Sobrevivência (Ferramentas e Prevenção)</h2>
+        </div>
+        <div class="station-header-tools">
+          <!-- Controle de Volume na Tela de Desafio -->
+          <div class="station-vol-control" title="Controle de Volume da Trilha Sonora">
+            <span class="station-vol-icon">🎵</span>
+            <span class="station-vol-label">VOL</span>
+            <input type="range" min="0" max="1" step="0.05" value="0.35" class="soundtrack-slider station-vol-slider" oninput="if(window.soundtrackSystem) window.soundtrackSystem.setVolume(this.value)" />
+          </div>
+          <!-- Botão da Postura Corporal da Rodada -->
+          <button class="btn btn-sm btn-stance" onclick="window.stanceSystem.openStance(2)" title="Ver Postura Corporal Obrigatória da Rodada">
+            🤸 Postura da Rodada
+          </button>
+          <!-- Botão de Locução da Missão -->
+          <button class="btn btn-sm btn-outline btn-listen-mission" onclick="if(window.voiceCueSystem) window.voiceCueSystem.playMissionAudio(2)" title="Ouvir Narração Oficial da Missão da Bancada 02">
+            📢 Ouvir Missão
+          </button>
+          <div class="station-digit-indicator">
+            <span id="stage-badge-2" class="tech-badge badge-info">EM ANDAMENTO</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="station-mission-container">
+        <div class="station-mission-card">
+          <div class="station-mission-badge-row">
+            <span class="tech-badge badge-warning">🎯 MISSÃO OPERACIONAL DA BANCADA</span>
+            <span class="tech-badge badge-info">KIT SEGURO & CUSTO-BENEFÍCIO</span>
+          </div>
+
+          <div class="station-mission-text">
+            Separar os 12 itens entre kit seguro/econômico e risco técnico, justificando o custo-benefício da prevenção.
+          </div>
+
+          <div class="station-mission-footer">
+            <button id="hint-btn-s4" class="deck-hint-toggle" onclick="window.slideDeck.toggleHint('s4')">
+              📖 Dica de Consulta na Apostila ▼
+            </button>
+            <div id="hint-drawer-s4" class="deck-hint-box" style="display: none;">
+              <strong>Apostila 1º Ano — Manutenção (Pág. 26 a 31):</strong> Atenção à corrosão por água sob chips BGA e à geração de dezenas de milhares de volts por atrito de ar em tubos de plástico.
+            </div>
+
+            <button id="btn-stage-2" class="btn btn-primary btn-lg station-validate-btn" onclick="window.slideDeck.handleStageButtonClick(2)">
+              Validar Conclusão da Etapa na Bancada
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================
+         SLIDE 5: ESTAÇÃO 03 — PROTOCOLO PREVENÇÃO (MANUTENÇÃO E BACKUP)
+         ======================================================== -->
+    <section id="slide-5" class="slide-frame">
+      <div class="station-slide-header">
+        <div>
+          <span class="deck-tag">ESTAÇÃO 03 // APOIO DE BANCADA</span>
+          <h2 class="slide-main-title">Etapa 03 — Protocolo Prevenção (Manutenção e Backup)</h2>
+        </div>
+        <div class="station-header-tools">
+          <!-- Controle de Volume na Tela de Desafio -->
+          <div class="station-vol-control" title="Controle de Volume da Trilha Sonora">
+            <span class="station-vol-icon">🎵</span>
+            <span class="station-vol-label">VOL</span>
+            <input type="range" min="0" max="1" step="0.05" value="0.35" class="soundtrack-slider station-vol-slider" oninput="if(window.soundtrackSystem) window.soundtrackSystem.setVolume(this.value)" />
+          </div>
+          <!-- Botão da Postura Corporal da Rodada -->
+          <button class="btn btn-sm btn-stance" onclick="window.stanceSystem.openStance(3)" title="Ver Postura Corporal Obrigatória da Rodada">
+            🤸 Postura da Rodada
+          </button>
+          <!-- Botão de Locução da Missão -->
+          <button class="btn btn-sm btn-outline btn-listen-mission" onclick="if(window.voiceCueSystem) window.voiceCueSystem.playMissionAudio(3)" title="Ouvir Narração Oficial da Missão da Bancada 03">
+            📢 Ouvir Missão
+          </button>
+          <div class="station-digit-indicator">
+            <span id="stage-badge-3" class="tech-badge badge-info">EM ANDAMENTO</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="station-mission-container">
+        <div class="station-mission-card">
+          <div class="station-mission-badge-row">
+            <span class="tech-badge badge-warning">🎯 MISSÃO OPERACIONAL DA BANCADA</span>
+            <span class="tech-badge badge-info">MANUTENÇÃO & REGRA 3-2-1</span>
+          </div>
+
+          <div class="station-mission-text">
+            Definir o plano de manutenção (preventiva ou corretiva) e a estratégia de backup adequada para cada cenário.
+          </div>
+
+          <div class="station-mission-footer">
+            <button id="hint-btn-s5" class="deck-hint-toggle" onclick="window.slideDeck.toggleHint('s5')">
+              📖 Dica de Consulta na Apostila ▼
+            </button>
+            <div id="hint-drawer-s5" class="deck-hint-box" style="display: none;">
+              <strong>Apostila 1º Ano — Segurança (Pág. 40 a 48):</strong> Revisem o tempo de restauração do Diferencial (Full + último Diferencial) e os 3 pilares da regra 3-2-1 (3 cópias, 2 mídias, 1 nuvem).
+            </div>
+
+            <button id="btn-stage-3" class="btn btn-primary btn-lg station-validate-btn" onclick="window.slideDeck.handleStageButtonClick(3)">
+              Validar Conclusão da Etapa na Bancada
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================
+         SLIDE 6: ESTAÇÃO 04 — CENTRAL DE DIAGNÓSTICO E SUPORTE
+         ======================================================== -->
+    <section id="slide-6" class="slide-frame">
+      <div class="station-slide-header">
+        <div>
+          <span class="deck-tag">ESTAÇÃO 04 // APOIO DE BANCADA</span>
+          <h2 class="slide-main-title">Etapa 04 — Central de Diagnóstico e Suporte</h2>
+        </div>
+        <div class="station-header-tools">
+          <!-- Controle de Volume na Tela de Desafio -->
+          <div class="station-vol-control" title="Controle de Volume da Trilha Sonora">
+            <span class="station-vol-icon">🎵</span>
+            <span class="station-vol-label">VOL</span>
+            <input type="range" min="0" max="1" step="0.05" value="0.35" class="soundtrack-slider station-vol-slider" oninput="if(window.soundtrackSystem) window.soundtrackSystem.setVolume(this.value)" />
+          </div>
+          <!-- Botão da Postura Corporal da Rodada -->
+          <button class="btn btn-sm btn-stance" onclick="window.stanceSystem.openStance(4)" title="Ver Postura Corporal Obrigatória da Rodada">
+            🤸 Postura da Rodada
+          </button>
+          <!-- Botão de Locução da Missão -->
+          <button class="btn btn-sm btn-outline btn-listen-mission" onclick="if(window.voiceCueSystem) window.voiceCueSystem.playMissionAudio(4)" title="Ouvir Narração Oficial da Missão da Bancada 04">
+            📢 Ouvir Missão
+          </button>
+          <div class="station-digit-indicator">
+            <span id="stage-badge-4" class="tech-badge badge-info">EM ANDAMENTO</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="station-mission-container">
+        <div class="station-mission-card">
+          <div class="station-mission-badge-row">
+            <span class="tech-badge badge-warning">🎯 MISSÃO OPERACIONAL DA BANCADA</span>
+            <span class="tech-badge badge-info">TRIAGEM DE TICKETS & SUPORTE</span>
+          </div>
+
+          <div class="station-mission-text">
+            Classificar os 4 tickets entre hardware e software, apontar a solução técnica e escrever a orientação clara ao usuário.
+          </div>
+
+          <div class="station-mission-footer">
+            <button id="hint-btn-s6" class="deck-hint-toggle" onclick="window.slideDeck.toggleHint('s6')">
+              📖 Dica de Consulta na Apostila ▼
+            </button>
+            <div id="hint-drawer-s6" class="deck-hint-box" style="display: none;">
+              <strong>Apostila 1º Ano — Suporte (Pág. 52 a 60):</strong> Comece sempre pelo teste mais simples (camada física e conexões). Nunca culpe o cliente leigo sob estresse.
+            </div>
+
+            <button id="btn-stage-4" class="btn btn-primary btn-lg station-validate-btn" onclick="window.slideDeck.handleStageButtonClick(4)">
+              Validar Conclusão da Etapa na Bancada
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================
+         SLIDE 7: ESTAÇÃO 05 — CONEXÃO FANTASMA (ANYDESK E ACESSO REMOTO)
+         ======================================================== -->
+    <section id="slide-7" class="slide-frame">
+      <div class="station-slide-header">
+        <div>
+          <span class="deck-tag">ESTAÇÃO 05 // APOIO DE BANCADA</span>
+          <h2 class="slide-main-title">Etapa 05 — Conexão Fantasma (AnyDesk e Acesso Remoto)</h2>
+        </div>
+        <div class="station-header-tools">
+          <!-- Controle de Volume na Tela de Desafio -->
+          <div class="station-vol-control" title="Controle de Volume da Trilha Sonora">
+            <span class="station-vol-icon">🎵</span>
+            <span class="station-vol-label">VOL</span>
+            <input type="range" min="0" max="1" step="0.05" value="0.35" class="soundtrack-slider station-vol-slider" oninput="if(window.soundtrackSystem) window.soundtrackSystem.setVolume(this.value)" />
+          </div>
+          <!-- Botão da Postura Corporal da Rodada -->
+          <button class="btn btn-sm btn-stance" onclick="window.stanceSystem.openStance(5)" title="Ver Postura Corporal Obrigatória da Rodada">
+            🤸 Postura da Rodada
+          </button>
+          <!-- Botão de Locução da Missão -->
+          <button class="btn btn-sm btn-outline btn-listen-mission" onclick="if(window.voiceCueSystem) window.voiceCueSystem.playMissionAudio(5)" title="Ouvir Narração Oficial da Missão da Bancada 05">
+            📢 Ouvir Missão
+          </button>
+          <div class="station-digit-indicator">
+            <span id="stage-badge-5" class="tech-badge badge-info">EM ANDAMENTO</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-two-cols">
+        <!-- Esquerda: Terminal de Vídeo AnyDesk -->
+        <div class="slide-col-left">
+          <div class="anydesk-video-terminal standalone-video-terminal" onclick="if(window.voiceCueSystem) window.voiceCueSystem.playVideoOrientationsAudio()" title="Clique para ouvir as Orientações do Vídeo AnyDesk" style="cursor: pointer;">
+            <div class="video-terminal-header">
+              <span class="video-terminal-tag"><span class="blink-red-dot">●</span> SESSÃO REMOTA // ANYDESK EM TRANSMISSÃO</span>
+              <span class="tech-badge badge-alert" style="font-size: 0.65rem; padding: 0.1rem 0.4rem;">AO VIVO</span>
+            </div>
+            <div class="video-terminal-screen">
+              <video id="anydesk-demo-video" src="videos/anydesk.mp4" autoplay loop muted playsinline class="anydesk-video-player"></video>
+              <div class="video-scanline-fx"></div>
+              <div class="video-terminal-overlay">
+                <span class="video-id-badge">ID: 492 018 732 • LINK ESTÁVEL</span>
+                <button type="button" class="btn btn-sm btn-outline video-expand-btn" onclick="event.stopPropagation(); window.expandAnydeskVideo();" title="Expandir Vídeo AnyDesk em Tela Cheia e Ouvir Orientações">
+                  🔍 Expandir Tela
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Direita: Missão da Estação 05 -->
+        <div class="slide-col-right">
+          <div class="station-mission-card station-mission-card-col">
+            <div class="station-mission-badge-row">
+              <span class="tech-badge badge-warning">🎯 MISSÃO OPERACIONAL DA BANCADA</span>
+              <span class="tech-badge badge-info">FLUXO ANYDESK & ANTI-GOLPE</span>
+            </div>
+
+            <div class="station-mission-text">
+              Ordenar o fluxo seguro do AnyDesk, analisar o risco de golpe e listar limitações do acesso remoto.
+            </div>
+
+            <div class="station-mission-footer">
+              <button id="hint-btn-s7" class="deck-hint-toggle" onclick="window.slideDeck.toggleHint('s7')">
+                📖 Dica de Consulta na Apostila ▼
+              </button>
+              <div id="hint-drawer-s7" class="deck-hint-box" style="display: none;">
+                <strong>Apostila 1º Ano — Redes & Suporte (Pág. 65 a 72):</strong> Jamais autorize transferência irrestrita de arquivos sem confirmação prévia nem controle total a telefonemas não solicitados.
+              </div>
+
+              <button id="btn-stage-5" class="btn btn-primary btn-lg station-validate-btn" onclick="window.slideDeck.handleStageButtonClick(5)">
+                Validar Conclusão da Etapa na Bancada
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================
+         SLIDE 8: COFRE CENTRAL & CERTIFICADO (AMOVOCÊS / 2ANO)
+         ======================================================== -->
+    <section id="slide-8" class="slide-frame">
+      
+      <!-- ESTADO 1: COFRE BLOQUEADO (DUAS CHAVES) -->
+      <div id="vault-locked-section" class="deck-vault-container">
+        <span class="deck-tag">DESBLOQUEIO FINAL // PROTOCOLO DE TRANSIÇÃO</span>
+        <h2 class="slide-main-title">Cofre da Operação Reboot</h2>
+        <p class="slide-sub-title">Insiram as duas chaves mestras conquistadas ao longo das 5 bancadas físicas:</p>
+
+        <!-- Card dos 2 Campos de Senha do Cofre -->
+        <div id="vault-inputs-card" class="vault-inputs-card">
+          
+          <!-- Chave 01: Palavra Afetiva -->
+          <div class="vault-field-group">
+            <div class="vault-field-header-row">
+              <label class="vault-field-label">CHAVE 01 // Palavra-Chave Afetiva de Encerramento:</label>
+              <span class="vault-slot-badge">LETRAS DAS BANCADAS</span>
+            </div>
+            <input type="text" id="vault-key-emotional" class="vault-text-input" placeholder="DIGITE A PALAVRA DAS BANCADAS..." autocomplete="off" spellcheck="false" />
+            <span class="vault-field-hint">Dica: Formada pelas letras conquistadas nas estações 1 a 4.</span>
+          </div>
+
+          <!-- Chave 02: Dígitos Autênticos do Cofre -->
+          <div class="vault-field-group">
+            <div class="vault-field-header-row">
+              <label class="vault-field-label">CHAVE 02 // Combinação de 4 Dígitos do Cofre:</label>
+              <span class="vault-slot-badge">SEGREDO DE 4 CARACTERES</span>
+            </div>
+
+            <!-- Dígitos / Tumblers do Cofre -->
+            <div class="vault-tumblers-housing">
+              <div class="vault-dial-cluster">
+                <!-- Dígito 1 -->
+                <div class="vault-tumbler" data-index="0">
+                  <button type="button" class="tumbler-btn tumbler-up" onclick="window.vaultSystem.stepTumbler(0, 1)" title="Girar para cima">▲</button>
+                  <input type="text" id="vault-tumbler-0" class="tumbler-digit-input" maxlength="1" value="0" autocomplete="off" spellcheck="false" />
+                  <button type="button" class="tumbler-btn tumbler-down" onclick="window.vaultSystem.stepTumbler(0, -1)" title="Girar para baixo">▼</button>
+                </div>
+                <!-- Dígito 2 -->
+                <div class="vault-tumbler" data-index="1">
+                  <button type="button" class="tumbler-btn tumbler-up" onclick="window.vaultSystem.stepTumbler(1, 1)" title="Girar para cima">▲</button>
+                  <input type="text" id="vault-tumbler-1" class="tumbler-digit-input" maxlength="1" value="0" autocomplete="off" spellcheck="false" />
+                  <button type="button" class="tumbler-btn tumbler-down" onclick="window.vaultSystem.stepTumbler(1, -1)" title="Girar para baixo">▼</button>
+                </div>
+                <!-- Dígito 3 -->
+                <div class="vault-tumbler" data-index="2">
+                  <button type="button" class="tumbler-btn tumbler-up" onclick="window.vaultSystem.stepTumbler(2, 1)" title="Girar para cima">▲</button>
+                  <input type="text" id="vault-tumbler-2" class="tumbler-digit-input" maxlength="1" value="0" autocomplete="off" spellcheck="false" />
+                  <button type="button" class="tumbler-btn tumbler-down" onclick="window.vaultSystem.stepTumbler(2, -1)" title="Girar para baixo">▼</button>
+                </div>
+                <!-- Dígito 4 -->
+                <div class="vault-tumbler" data-index="3">
+                  <button type="button" class="tumbler-btn tumbler-up" onclick="window.vaultSystem.stepTumbler(3, 1)" title="Girar para cima">▲</button>
+                  <input type="text" id="vault-tumbler-3" class="tumbler-digit-input" maxlength="1" value="0" autocomplete="off" spellcheck="false" />
+                  <button type="button" class="tumbler-btn tumbler-down" onclick="window.vaultSystem.stepTumbler(3, -1)" title="Girar para baixo">▼</button>
+                </div>
+              </div>
+              <input type="hidden" id="vault-key-cycle" value="0000" />
+            </div>
+
+            <span class="vault-field-hint">Dica: Use as setas ▲/▼ ou clique no dígito e digite no teclado.</span>
+          </div>
+
+          <div id="vault-status-message" class="vault-status-alert text-cyan">
+            Aguardando validação das chaves...
+          </div>
+
+          <button class="btn btn-primary btn-lg" style="width: 100%; margin-top: 0.5rem;" onclick="window.vaultSystem.submitCode()">
+            🔓 GIRAR SEGREDO & ABRIR COFRE
+          </button>
+        </div>
+      </div>
+
+      <!-- ESTADO 2: COFRE DESBLOQUEADO (LANCHE COLETIVO DE DESPEDIDA & AULA DA SAUDADE) -->
+      <div id="vault-unlocked-section" class="deck-triumph-container" style="display: none;">
+        
+        <div class="deck-triumph-banner farewell-banner">
+          <div class="farewell-badge-row">
+            <span class="tech-badge badge-success">🎉 MISSÃO CUMPRIDA // ANO LETIVO CONCLUÍDO</span>
+            <span class="tech-badge badge-warning">❤️ AMO VOCÊS! • RUMO AO 2º ANO</span>
+          </div>
+          <h2 class="triumph-big-title">LANCHE COLETIVO DE DESPEDIDA & AULA DA SAUDADE</h2>
+          <p class="triumph-body-text">
+            Queridos estudantes do <strong>1º Ano de Informática para Internet (E.E. José Mamede de Aquino)</strong>: sabemos o quanto este ano foi intenso, desafiador e repleto de novas exigências técnicas. Vocês desmontaram computadores, investigaram códigos, aprenderam a manter a calma no suporte e, acima de tudo, construíram laços verdadeiros. <strong>O cofre está aberto: comemorem esta vitória juntos!</strong>
+          </p>
+        </div>
+
+        <!-- Cards Temáticos da Aula da Saudade & Lanche Coletivo -->
+        <div class="farewell-grid">
+          
+          <!-- Card 1: Mesa Compartilhada do Lanche -->
+          <div class="farewell-card snack-card">
+            <div class="farewell-card-icon">🥪</div>
+            <h3 class="farewell-card-title">Mesa do Lanche Coletivo</h3>
+            <p class="farewell-card-desc">Hora de abrir os pacotes, juntar as bancadas e compartilhar os salgados, bolos, sucos e refrigerantes. A vitória tem sabor de comida boa e partilha!</p>
+            <div class="farewell-tag">🍔 CONFRATERNIZAÇÃO GERAL</div>
+          </div>
+
+          <!-- Card 2: Aula da Saudade & Memórias -->
+          <div class="farewell-card memories-card">
+            <div class="farewell-card-icon">🎓</div>
+            <h3 class="farewell-card-title">Aula da Saudade</h3>
+            <p class="farewell-card-desc">Relembrem as maiores histórias do ano: as placas que deram trabalho, os perrengues superados, as risadas em equipe e a evolução de cada um de vocês.</p>
+            <div class="farewell-tag">💭 RECORDAÇÕES DO 1º ANO</div>
+          </div>
+
+          <!-- Card 3: Foto Oficial & Microfone Aberto -->
+          <div class="farewell-card photo-card">
+            <div class="farewell-card-icon">📸</div>
+            <h3 class="farewell-card-title">Foto Oficial & Microfone</h3>
+            <p class="farewell-card-desc">Turma reunida na frente do telão para a foto oficial do 1º Ano Informática para Internet! Espaço aberto para agradecer aos colegas e aos professores.</p>
+            <div class="farewell-tag">✨ REGISTRO ETERNO</div>
+          </div>
+
+        </div>
+
+        <!-- Barra de Ações Festivas -->
+        <div class="farewell-actions-bar">
+          <button class="btn btn-primary btn-lg" onclick="window.vaultSystem.triggerConfetti(); if(window.soundSystem) window.soundSystem.playVaultVictory();" title="Explodir mais confetes digitais">
+            🎉 Chuva de Confetes!
+          </button>
+          <button class="btn btn-outline" onclick="if(window.voiceCueSystem) window.voiceCueSystem.playVaultUnlockedAudio();" title="Ouvir Áudio Oficial do Cofre Liberado">
+            📢 Ouvir Áudio do Cofre
+          </button>
+          <button class="btn btn-outline" onclick="window.vaultSystem.lockAgain()" title="Bloquear Cofre (Para testar novamente ou nova turma)">
+            🔒 Bloquear Cofre
+          </button>
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ========================================================
+       BARRA INFERIOR DE NAVEGAÇÃO DE SLIDES (54px)
+       ======================================================== -->
+  <footer class="bottombar-deck">
+    <!-- Botão Anterior -->
+    <button id="btn-slide-prev" class="deck-nav-btn" title="Slide Anterior (Seta Esquerda)">
+      ◀ Anterior
+    </button>
+
+    <!-- Indicador de Dots e Contador -->
+    <div class="deck-dots-group">
+      <button id="slide-dot-1" class="deck-dot-btn active" onclick="window.slideDeck.goToSlide(1)">1</button>
+      <button id="slide-dot-2" class="deck-dot-btn" onclick="window.slideDeck.goToSlide(2)">2</button>
+      <button id="slide-dot-3" class="deck-dot-btn" onclick="window.slideDeck.goToSlide(3)">3 (E1)</button>
+      <button id="slide-dot-4" class="deck-dot-btn" onclick="window.slideDeck.goToSlide(4)">4 (E2)</button>
+      <button id="slide-dot-5" class="deck-dot-btn" onclick="window.slideDeck.goToSlide(5)">5 (E3)</button>
+      <button id="slide-dot-6" class="deck-dot-btn" onclick="window.slideDeck.goToSlide(6)">6 (E4)</button>
+      <button id="slide-dot-7" class="deck-dot-btn" onclick="window.slideDeck.goToSlide(7)">7 (E5)</button>
+      <button id="slide-dot-8" class="deck-dot-btn" onclick="window.slideDeck.goToSlide(8)">8 (Cofre)</button>
+
+      <span id="slide-counter-label" class="deck-counter-text">1 / 8</span>
+    </div>
+
+    <!-- Botão Próximo -->
+    <button id="btn-slide-next" class="deck-nav-btn" title="Próximo Slide (Espaço ou Seta Direita)">
+      Próximo ▶
+    </button>
+  </footer>
+
+  <!-- ========================================================
+       MODAL DO PROFESSOR (CONTROLES RÁPIDOS)
+       ======================================================== -->
+  <div id="teacher-modal-overlay" class="modal-overlay" style="display: none;">
+    <div class="modal-content-card">
+      <button class="modal-close-btn" onclick="window.teacherPanel.toggle()">✕</button>
+      
+      <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;">
+        <span style="font-size: 1.4rem;">⚙️</span>
+        <div>
+          <h3 style="font-family: var(--font-title); font-size: 1.15rem; color: #FFF;">Painel do Professor</h3>
+          <span style="font-size: 0.72rem; font-family: var(--font-mono); color: var(--color-purple);">Atalho: Ctrl+Shift+P</span>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 0.35rem; margin-bottom: 1rem; border-bottom: 1px solid var(--glass-border); padding-bottom: 0.4rem;">
+        <button id="teacher-btn-tab-controls" class="deck-dot-btn active" onclick="window.teacherPanel.setTab('controls')">Ações da Sala</button>
+        <button id="teacher-btn-tab-prompts" class="deck-dot-btn" onclick="window.teacherPanel.setTab('prompts')">Prompts IA</button>
+      </div>
+
+      <div id="teacher-tab-controls">
+        <!-- Salto Rápido de Slides -->
+        <div style="margin-bottom: 1rem;">
+          <span style="font-size: 0.75rem; font-family: var(--font-mono); color: var(--color-cyan); display: block; margin-bottom: 0.35rem;">Pular para Slide:</span>
+          <div style="display: flex; gap: 0.35rem; flex-wrap: wrap;">
+            <button class="btn btn-sm btn-outline" onclick="window.teacherPanel.jumpToSlide(1)">Slide 1 (Capa)</button>
+            <button class="btn btn-sm btn-outline" onclick="window.teacherPanel.jumpToSlide(2)">Slide 2 (Equipe)</button>
+            <button class="btn btn-sm btn-outline" onclick="window.teacherPanel.jumpToSlide(3)">Slide 3 (E01)</button>
+            <button class="btn btn-sm btn-outline" onclick="window.teacherPanel.jumpToSlide(4)">Slide 4 (E02)</button>
+            <button class="btn btn-sm btn-outline" onclick="window.teacherPanel.jumpToSlide(5)">Slide 5 (E03)</button>
+            <button class="btn btn-sm btn-outline" onclick="window.teacherPanel.jumpToSlide(6)">Slide 6 (E04)</button>
+            <button class="btn btn-sm btn-outline" onclick="window.teacherPanel.jumpToSlide(7)">Slide 7 (E05)</button>
+            <button class="btn btn-sm btn-outline" onclick="window.teacherPanel.jumpToSlide(8)">Slide 8 (Cofre)</button>
+          </div>
+        </div>
+
+        <!-- Presets de Tempo (60m / 75m / 90m) -->
+        <div style="margin-bottom: 1rem;">
+          <span style="font-size: 0.75rem; font-family: var(--font-mono); color: var(--color-amber); display: block; margin-bottom: 0.35rem;">Tempo de Dinâmica Física:</span>
+          <div style="display: flex; gap: 0.35rem; flex-wrap: wrap;">
+            <button class="btn btn-sm btn-outline" onclick="window.teacherPanel.toggleTimer()">Pausar / Retomar</button>
+            <button class="btn btn-sm btn-outline" onclick="window.teacherPanel.adjustTimer(5)">+5 min</button>
+            <button class="btn btn-sm btn-outline" onclick="window.teacherPanel.adjustTimer(-5)">-5 min</button>
+            <button class="btn btn-sm btn-outline" onclick="window.teacherPanel.setTimerDirect(60)">60 min</button>
+            <button class="btn btn-sm btn-outline" onclick="window.teacherPanel.setTimerDirect(75)">75 min</button>
+            <button class="btn btn-sm btn-outline" onclick="window.teacherPanel.setTimerDirect(90)">90 min</button>
+          </div>
+        </div>
+
+        <!-- Homologação de Bancada -->
+        <div style="margin-bottom: 1rem;">
+          <span style="font-size: 0.75rem; font-family: var(--font-mono); color: var(--color-emerald); display: block; margin-bottom: 0.35rem;">Validar Bancada Físicamente:</span>
+          <div style="display: flex; gap: 0.35rem; flex-wrap: wrap;">
+            <button class="btn btn-sm btn-outline" onclick="window.teacherPanel.unlockStation(1)">E01 (Hardware)</button>
+            <button class="btn btn-sm btn-outline" onclick="window.teacherPanel.unlockStation(2)">E02 (Maleta)</button>
+            <button class="btn btn-sm btn-outline" onclick="window.teacherPanel.unlockStation(3)">E03 (Backup)</button>
+            <button class="btn btn-sm btn-outline" onclick="window.teacherPanel.unlockStation(4)">E04 (Suporte)</button>
+            <button class="btn btn-sm btn-outline" onclick="window.teacherPanel.unlockStation(5)">E05 (AnyDesk)</button>
+            <button class="btn btn-sm btn-warning" onclick="window.teacherPanel.unlockAllStations()">Validar Todas</button>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
+          <button class="btn btn-sm btn-primary" onclick="window.teacherPanel.instantUnlockVault()">
+            🔓 Desbloquear Cofre Imediatamente (AMOVOCÊS + 2ANO)
+          </button>
+        </div>
+
+        <!-- Trilha Sonora da Tela Inicial -->
+        <div style="margin-bottom: 1rem;">
+          <span style="font-size: 0.75rem; font-family: var(--font-mono); color: var(--color-cyan); display: block; margin-bottom: 0.35rem;">Trilha Sonora (Tela Inicial):</span>
+          <div style="display: flex; gap: 0.35rem; align-items: center; flex-wrap: wrap;">
+            <button class="btn btn-sm btn-outline" onclick="if(window.soundtrackSystem) window.soundtrackSystem.togglePlay()">Tocar / Pausar Trilha</button>
+            <button class="btn btn-sm btn-outline" onclick="if(window.soundtrackSystem) window.soundtrackSystem.setVolume(0.2)">20%</button>
+            <button class="btn btn-sm btn-outline" onclick="if(window.soundtrackSystem) window.soundtrackSystem.setVolume(0.35)">35%</button>
+            <button class="btn btn-sm btn-outline" onclick="if(window.soundtrackSystem) window.soundtrackSystem.setVolume(0.6)">60%</button>
+          </div>
+        </div>
+
+        <!-- Desempenho Visual & Efeitos -->
+        <div style="margin-bottom: 1rem;">
+          <span style="font-size: 0.75rem; font-family: var(--font-mono); color: var(--color-amber); display: block; margin-bottom: 0.35rem;">Desempenho Visual & Animações:</span>
+          <div style="display: flex; gap: 0.35rem; align-items: center; flex-wrap: wrap;">
+            <button class="btn btn-sm btn-outline" onclick="if(window.cyberWallpaper) window.cyberWallpaper.toggleMotion()">⚡ Alternar Efeitos / Modo Desempenho</button>
+          </div>
+        </div>
+
+        <div style="border-top: 1px solid var(--glass-border); padding-top: 0.75rem;">
+          <button class="btn btn-sm btn-outline" style="color: var(--color-rose);" onclick="window.teacherPanel.resetEntireMission()">
+            ⚠️ Reiniciar Missão Completa
+          </button>
+        </div>
+      </div>
+
+      <div id="teacher-tab-prompts" style="display: none;">
+        <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.75rem;">Prompts de Vídeo IA:</p>
+        <button class="btn btn-sm btn-outline" style="width: 100%; margin-bottom: 0.5rem;" onclick="window.teacherPanel.copyPrompt(1)">Copiar Prompt TX-01 (Convocação)</button>
+        <button class="btn btn-sm btn-outline" style="width: 100%; margin-bottom: 0.5rem;" onclick="window.teacherPanel.copyPrompt(2)">Copiar Prompt TX-02 (Alerta de Bancada)</button>
+        <button class="btn btn-sm btn-outline" style="width: 100%;" onclick="window.teacherPanel.copyPrompt(3)">Copiar Prompt TX-03 (Desbloqueio Final)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================
+       MODAL 1: OVERLAY DE REVELAÇÃO ANIMADA DE DÍGITOS
+       ======================================================== -->
+  <div id="digit-reveal-overlay" class="cyber-overlay-backdrop">
+    <div class="reveal-holo-card">
+      <div class="reveal-card-header">
+        <span id="reveal-stage-badge" class="tech-badge badge-info">ETAPA 01 // HARDWARE HOMOLOGADO</span>
+        <button class="reveal-close-btn" onclick="window.digitRevealSystem.closeReveal()" title="Fechar (Esc)">✕</button>
+      </div>
+
+      <div class="reveal-hologram-scan"></div>
+
+      <h2 id="reveal-stage-title" class="reveal-main-title">Decodificação da Bancada 01</h2>
+      <p class="reveal-subtitle">Sinal recebido com sucesso! Pista do Cofre Central decodificada:</p>
+
+      <!-- Carrossel de Dígitos Animados (Reels com Descramble) -->
+      <div id="reveal-reel-container" class="reveal-reel-cluster">
+        <!-- Gerado dinamicamente via JS com animação de descramble -->
+      </div>
+
+      <div class="reveal-info-box">
+        <p id="reveal-meaning-text" class="reveal-meaning-text">
+          🎁 <strong>Dígitos Revelados:</strong> Letras "A" e "M" para o Cofre Central.
+        </p>
+        <span id="reveal-progress-text" class="reveal-progress-tag">
+          📊 Status Geral: 2 de 8 letras da palavra reunidas
+        </span>
+      </div>
+
+      <div class="reveal-action-footer">
+        <button class="btn btn-primary btn-lg" onclick="window.digitRevealSystem.closeReveal()">
+          ✓ REGISTRAR NA FOLHA FÍSICA & CONTINUAR ▶
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================
+       MODAL 2: DESAFIO CORPORAL DE BANCADA (POSTURAS)
+       ======================================================== -->
+  <div id="stance-modal" class="cyber-overlay-backdrop">
+    <div class="stance-modal-card">
+      <div class="stance-modal-top">
+        <span id="stance-modal-badge" class="tech-badge badge-alert">BANCADA 01 // REGRA CORPORAL ATIVA</span>
+        <button class="reveal-close-btn" onclick="window.stanceSystem.closeStance()" title="Fechar (Esc)">✕</button>
+      </div>
+
+      <div class="stance-modal-body">
+        <div class="stance-img-column">
+          <div class="stance-img-frame">
+            <img id="stance-modal-img" src="assets/posturas/postura_etapa1_agachamento.jpg" alt="Postura Física Obrigatória" />
+            <div class="stance-hologram-tag">REGRA DA RODADA</div>
+          </div>
+        </div>
+
+        <div class="stance-text-column">
+          <h3 id="stance-modal-title" class="stance-title">Etapa 1 — Agachamento Técnico</h3>
+          
+          <div class="stance-rule-banner">
+            <span class="stance-rule-icon">⚠️</span>
+            <div>
+              <strong>Regra Obrigatória:</strong>
+              <p id="stance-modal-desc">Um estudante da equipe deve permanecer agachado (posição squat) concentrado lendo a apostila.</p>
+            </div>
+          </div>
+
+          <div class="stance-detail-box">
+            <strong>Critério Físico:</strong>
+            <p id="stance-modal-rule">Não pode sentar no chão nem se levantar enquanto a bancada estiver investigando as peças reais!</p>
+          </div>
+
+          <div class="stance-relay-box">
+            <p id="stance-modal-tip">🔄 Rodízio de Equipe: Se a perna queimar, outro integrante assume o agachamento imediatamente!</p>
+          </div>
+
+          <button class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;" onclick="window.stanceSystem.closeStance()">
+            ✓ ENTENDIDO! ASSUMIR POSTURA NA SALA
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================
+       MODAL 3: TRANSMISSÃO EXPANDIDA ANYDESK (VÍDEO REMOTO)
+       ======================================================== -->
+  <div id="anydesk-video-modal" class="cyber-overlay-backdrop">
+    <div class="anydesk-modal-card">
+      <div class="anydesk-modal-top">
+        <span class="tech-badge badge-alert">🔴 TRANSMISSÃO REMOTA // ANYDESK EM EXECUÇÃO</span>
+        <button class="reveal-close-btn" onclick="window.closeAnydeskVideo()" title="Fechar (Esc)">✕</button>
+      </div>
+      <div class="anydesk-modal-player-wrap">
+        <video id="anydesk-modal-video" src="videos/anydesk.mp4" controls loop playsinline class="anydesk-fullscreen-player"></video>
+      </div>
+      <div class="anydesk-modal-footer">
+        <span>🖥️ <strong>Sessão Remota Segura:</strong> Observe o controle granular de permissões e a latência zero da interface AnyDesk.</span>
+        <button class="btn btn-primary btn-sm" onclick="window.closeAnydeskVideo()">Voltar à Bancada 05</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================
+       MODAL 4: QUEBRA-GELO // 3 MINIGAMES DE SALA (TELÃO / 100DVH)
+       ======================================================== -->
+  <div id="icebreaker-modal" class="cyber-overlay-backdrop icebreaker-overlay">
+    <div class="icebreaker-stage-container">
+      
+      <!-- Topo do Quebra-Gelo -->
+      <div class="ib-header-bar">
+        <div class="ib-brand-info">
+          <span class="tech-badge badge-warning">⚡ PAINEL DE SALA</span>
+          <span class="ib-header-title">QUEBRA-GELO // 3 MINIGAMES INTERATIVOS</span>
+        </div>
+
+        <!-- 3 Abas Principais de Jogos + Aba Inicial -->
+        <div class="ib-tabs-cluster">
+          <button id="ib-tab-0" class="ib-tab-btn active" onclick="window.icebreakerSystem.setGame(0)" title="Tela Inicial das Brincadeiras (0 ou I)">
+            <span class="ib-tab-num">🏠</span>
+            <span class="ib-tab-text">Início</span>
+          </button>
+          <button id="ib-tab-1" class="ib-tab-btn" onclick="window.icebreakerSystem.setGame(1)" title="Minigame 01 (1)">
+            <span class="ib-tab-num">01</span>
+            <span class="ib-tab-text">Kit Seguro vs. Armadilha</span>
+          </button>
+          <button id="ib-tab-2" class="ib-tab-btn" onclick="window.icebreakerSystem.setGame(2)" title="Minigame 02 (2)">
+            <span class="ib-tab-num">02</span>
+            <span class="ib-tab-text">Arquitetura Relâmpago</span>
+          </button>
+          <button id="ib-tab-3" class="ib-tab-btn" onclick="window.icebreakerSystem.setGame(3)" title="Minigame 03 (3)">
+            <span class="ib-tab-num">03</span>
+            <span class="ib-tab-text">Bombeiro vs. Engenheiro</span>
+          </button>
+        </div>
+
+        <!-- Botão Voltar para a Missão -->
+        <button class="btn btn-outline btn-sm ib-btn-back" onclick="window.icebreakerSystem.close()" title="Retornar à tela da missão (Esc)">
+          ✕ Voltar para a Missão
+        </button>
+      </div>
+
+      <!-- Palco Central dos Jogos (100dvh sem rolagem) -->
+      <div class="ib-main-viewport">
+
+        <!-- ========================================================
+             PANE 00: TELA INICIAL // HUB DE BRINCADEIRAS
+             ======================================================== -->
+        <div id="ib-pane-0" class="ib-game-pane ib-home-pane active">
+          <div class="ib-home-banner">
+            <div class="ib-home-badge-row">
+              <span class="tech-badge badge-warning">⚡ DINÂMICA DE SALA // TELÃO DO PROJETOR</span>
+              <span class="tech-badge badge-success">3 MINIGAMES DISPONÍVEIS</span>
+              <button class="btn btn-sm btn-outline btn-listen-mission" onclick="if(window.voiceCueSystem) window.voiceCueSystem.playIcebreakerIntroAudio()" title="Ouvir Narração da Sessão de Brincadeiras">
+                📢 Ouvir Abertura
+              </button>
+            </div>
+            <h2 class="ib-home-title">SESSÃO DE QUEBRA-GELO // <span class="text-cyan">MINIGAMES DE SALA</span></h2>
+            <p class="ib-home-desc">
+              Escolha uma das 3 dinâmicas rápidas abaixo para energizar a turma, testar reflexos técnicos e movimentar a sala:
+            </p>
+          </div>
+
+          <div class="ib-home-grid">
+            <!-- Card Minigame 1 -->
+            <div class="ib-home-card card-g1" onclick="window.icebreakerSystem.setGame(1)">
+              <div class="ib-home-card-header">
+                <span class="ib-card-index">01</span>
+                <span class="tech-badge badge-alert">ELIMINAÇÃO EM FILA</span>
+              </div>
+              <div class="ib-home-card-icon">🛡️ ⚡ 💣</div>
+              <h3 class="ib-home-card-title">Kit Seguro vs. Armadilha</h3>
+              <p class="ib-home-card-text">
+                Um item de bancada no telão + 5 segundos para a fila decidir: ferramenta homologada ou perigo fatal para a placa?
+              </p>
+              <div class="ib-home-card-footer">
+                <button class="btn btn-primary ib-home-card-btn" onclick="event.stopPropagation(); window.icebreakerSystem.setGame(1)">
+                  Jogar Minigame 01 ▶
+                </button>
+                <button class="btn btn-sm btn-outline btn-listen-mission" onclick="event.stopPropagation(); if(window.voiceCueSystem) window.voiceCueSystem.playGameAudio(1)" title="Ouvir Narração da Brincadeira 1">
+                  📢 Ouvir Regras
+                </button>
+              </div>
+            </div>
+
+            <!-- Card Minigame 2 -->
+            <div class="ib-home-card card-g2" onclick="window.icebreakerSystem.setGame(2)">
+              <div class="ib-home-card-header">
+                <span class="ib-card-index">02</span>
+                <span class="tech-badge badge-info">PEÇAS & FUNÇÕES</span>
+              </div>
+              <div class="ib-home-card-icon">🧠 ⚡ 💻</div>
+              <h3 class="ib-home-card-title">Arquitetura Relâmpago</h3>
+              <p class="ib-home-card-text">
+                O telão exibe a função em enigma da peça. Os alunos correm para identificar o hardware certo antes dos 5 segundos!
+              </p>
+              <div class="ib-home-card-footer">
+                <button class="btn btn-primary ib-home-card-btn" onclick="event.stopPropagation(); window.icebreakerSystem.setGame(2)">
+                  Jogar Minigame 02 ▶
+                </button>
+                <button class="btn btn-sm btn-outline btn-listen-mission" onclick="event.stopPropagation(); if(window.voiceCueSystem) window.voiceCueSystem.playGameAudio(2)" title="Ouvir Narração da Brincadeira 2">
+                  📢 Ouvir Regras
+                </button>
+              </div>
+            </div>
+
+            <!-- Card Minigame 3 -->
+            <div class="ib-home-card card-g3" onclick="window.icebreakerSystem.setGame(3)">
+              <div class="ib-home-card-header">
+                <span class="ib-card-index">03</span>
+                <span class="tech-badge badge-warning">PREVENTIVA VS CORRETIVA</span>
+              </div>
+              <div class="ib-home-card-icon">🚒 ⚡ 🛡️</div>
+              <h3 class="ib-home-card-title">Bombeiro vs. Engenheiro</h3>
+              <p class="ib-home-card-text">
+                Cenários reais de suporte e laboratório: a turma deve classificar imediatamente se a atitude é de Engenheiro ou Bombeiro.
+              </p>
+              <div class="ib-home-card-footer">
+                <button class="btn btn-primary ib-home-card-btn" onclick="event.stopPropagation(); window.icebreakerSystem.setGame(3)">
+                  Jogar Minigame 03 ▶
+                </button>
+                <button class="btn btn-sm btn-outline btn-listen-mission" onclick="event.stopPropagation(); if(window.voiceCueSystem) window.voiceCueSystem.playGameAudio(3)" title="Ouvir Narração da Brincadeira 3">
+                  📢 Ouvir Regras
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========================================================
+             PANE 01: KIT SEGURO VS. ARMADILHA MORTAL
+             ======================================================== -->
+        <div id="ib-pane-1" class="ib-game-pane">
+          <div class="ib-game-subbar">
+            <span id="g1-counter-tag" class="ib-counter-chip">ITEM 1 DE 12</span>
+            <span id="g1-status-badge" class="tech-badge badge-info">⏱️ DECISÃO DA FILA // SEGURO OU ARMADILHA?</span>
+            <button class="btn btn-sm btn-outline btn-listen-mission" onclick="if(window.voiceCueSystem) window.voiceCueSystem.playGameAudio(1)" title="Ouvir Narração da Brincadeira 1">
+              📢 Ouvir Brincadeira 1
+            </button>
+          </div>
+
+          <!-- Card Central Gigante -->
+          <div id="g1-main-card" class="ib-card neutral-state">
+            <div class="ib-card-corner-tl"></div>
+            <div class="ib-card-corner-br"></div>
+            
+            <div class="ib-card-type-tag">FERRAMENTAL & MATERIAIS DE BANCADA</div>
+            <h1 id="g1-item-name" class="ib-giant-title">Palha de Aço (Bombril)</h1>
+
+            <!-- Justificativa Técnica Revelada -->
+            <div id="g1-reason-box" class="ib-reason-card" style="display: none;">
+              <span class="ib-reason-label">🔍 LAUDO TÉCNICO:</span>
+              <p id="g1-reason-text">Solta micro-fiapos condutivos que fecham curto-circuito fatal nos circuitos integrados!</p>
+            </div>
+          </div>
+
+          <!-- Timer Visual de 5 Segundos -->
+          <div class="ib-timer-zone">
+            <div class="ib-timer-info">
+              <span class="ib-timer-label">TEMPO DE RESPOSTA DA SALA:</span>
+              <span id="ib-timer-text-1" class="ib-timer-digit">5s</span>
+            </div>
+            <div class="ib-timer-track">
+              <div id="ib-timer-bar-1" class="ib-timer-fill" style="width: 100%;"></div>
+            </div>
+          </div>
+
+          <!-- Barra de Ações Rápidas -->
+          <div class="ib-actions-row">
+            <button class="btn btn-outline btn-lg" onclick="window.icebreakerSystem.startTimer()" title="Reiniciar contagem de 5 segundos">
+              ⏱️ Iniciar Timer (5s)
+            </button>
+            <button id="g1-btn-reveal" class="btn btn-warning btn-lg" onclick="window.icebreakerSystem.revealGame1()" title="Revelar se é Kit Seguro ou Armadilha Mortal">
+              👁️ Revelar Resposta
+            </button>
+            <button class="btn btn-primary btn-lg" onclick="window.icebreakerSystem.nextGame1()" title="Avançar para o próximo item">
+              ➡️ Próximo Item ▶
+            </button>
+          </div>
+        </div>
+
+        <!-- ========================================================
+             PANE 02: ARQUITETURA RELÂMPAGO (PEÇAS DE HARDWARE)
+             ======================================================== -->
+        <div id="ib-pane-2" class="ib-game-pane">
+          <div class="ib-game-subbar">
+            <span id="g2-counter-tag" class="ib-counter-chip">DESAFIO 1 DE 6</span>
+            <span class="tech-badge badge-info">⚡ COMANDO DO SISTEMA // ADIVINHE A PEÇA</span>
+            <button class="btn btn-sm btn-outline btn-listen-mission" onclick="if(window.voiceCueSystem) window.voiceCueSystem.playGameAudio(2)" title="Ouvir Narração da Brincadeira 2">
+              📢 Ouvir Brincadeira 2
+            </button>
+          </div>
+
+          <!-- Card Central Gigante -->
+          <div id="g2-main-card" class="ib-card neutral-state">
+            <div class="ib-card-corner-tl"></div>
+            <div class="ib-card-corner-br"></div>
+
+            <div class="ib-card-type-tag">ENIGMA DE ARQUITETURA DE COMPUTADORES</div>
+            <h2 id="g2-clue-text" class="ib-riddle-title">"Sou o cérebro que processa todos os cálculos e instruções!"</h2>
+
+            <!-- Peça Revelada em Destaque -->
+            <div id="g2-piece-box" class="ib-piece-reveal-box" style="display: none;">
+              <div class="ib-piece-badge-row">
+                <span class="tech-badge badge-success">✓ COMPONENTE IDENTIFICADO</span>
+              </div>
+              <h1 id="g2-piece-name" class="ib-piece-name">CPU (Processador)</h1>
+              <span id="g2-piece-subtitle" class="ib-piece-sub">Unidade Central de Processamento</span>
+              <p id="g2-piece-detail" class="ib-piece-detail">Executa a lógica, aritmética e o fluxo de instruções de todo o sistema operacional.</p>
+            </div>
+          </div>
+
+          <!-- Timer Visual de 5 Segundos -->
+          <div class="ib-timer-zone">
+            <div class="ib-timer-info">
+              <span class="ib-timer-label">TEMPO DE CORRIDA:</span>
+              <span id="ib-timer-text-2" class="ib-timer-digit">5s</span>
+            </div>
+            <div class="ib-timer-track">
+              <div id="ib-timer-bar-2" class="ib-timer-fill" style="width: 100%;"></div>
+            </div>
+          </div>
+
+          <!-- Barra de Ações Rápidas -->
+          <div class="ib-actions-row">
+            <button class="btn btn-outline btn-lg" onclick="window.icebreakerSystem.startTimer()" title="Iniciar contagem de 5 segundos">
+              ⏱️ Iniciar Timer (5s)
+            </button>
+            <button id="g2-btn-reveal" class="btn btn-warning btn-lg" onclick="window.icebreakerSystem.revealGame2()" title="Revelar a peça de hardware correspondente">
+              🔍 Revelar Peça
+            </button>
+            <button class="btn btn-primary btn-lg" onclick="window.icebreakerSystem.nextGame2()" title="Sortear nova função do sistema">
+              🎲 Sortear Função ▶
+            </button>
+          </div>
+        </div>
+
+        <!-- ========================================================
+             PANE 03: BOMBEIRO VS. ENGENHEIRO (CORRETIVA VS. PREVENTIVA)
+             ======================================================== -->
+        <div id="ib-pane-3" class="ib-game-pane">
+          <div class="ib-game-subbar">
+            <span id="g3-counter-tag" class="ib-counter-chip">CENÁRIO 1 DE 6</span>
+            <span id="g3-status-badge" class="tech-badge badge-info">⚖️ QUAL É A POSTURA? PREVENTIVA OU CORRETIVA?</span>
+            <button class="btn btn-sm btn-outline btn-listen-mission" onclick="if(window.voiceCueSystem) window.voiceCueSystem.playGameAudio(3)" title="Ouvir Narração da Brincadeira 3">
+              📢 Ouvir Brincadeira 3
+            </button>
+          </div>
+
+          <!-- Layout com Pilares Visuais Laterais e Card Central -->
+          <div class="ib-trio-layout">
+            
+            <!-- Pilar Esquerdo: Engenheiro (Preventiva) -->
+            <div id="g3-side-engineer" class="ib-role-pillar engineer-pillar">
+              <div class="pillar-icon">🛡️</div>
+              <h3 class="pillar-title">ENGENHEIRO</h3>
+              <span class="pillar-badge">MANUTENÇÃO PREVENTIVA</span>
+              <p class="pillar-desc">Planejamento, limpeza, rotinas, backups e contenção antecipada.</p>
+            </div>
+
+            <!-- Card Central do Cenário -->
+            <div id="g3-main-card" class="ib-card neutral-state g3-center-card">
+              <div class="ib-card-corner-tl"></div>
+              <div class="ib-card-corner-br"></div>
+              
+              <div class="ib-card-type-tag">SITUAÇÃO REAL DE LABORATÓRIO / EMPRESA</div>
+              <h2 id="g3-scenario-text" class="ib-scenario-title">"Limpar a poeira interna e trocar a pasta térmica antes do verão começar."</h2>
+
+              <!-- Justificativa Revelada -->
+              <div id="g3-reason-box" class="ib-reason-card" style="display: none;">
+                <span class="ib-reason-label">💡 CLASSIFICAÇÃO TÉCNICA:</span>
+                <p id="g3-reason-text">Ação planejada e antecipada para evitar falhas e superaquecimento antes do dano ocorrer.</p>
+              </div>
+            </div>
+
+            <!-- Pilar Direito: Bombeiro (Corretiva) -->
+            <div id="g3-side-firefighter" class="ib-role-pillar firefighter-pillar">
+              <div class="pillar-icon">🚒</div>
+              <h3 class="pillar-title">BOMBEIRO</h3>
+              <span class="pillar-badge">MANUTENÇÃO CORRETIVA</span>
+              <p class="pillar-desc">Emergência, substituição após quebra, apagão e socorro urgente.</p>
+            </div>
+          </div>
+
+          <!-- Timer Visual de 5 Segundos -->
+          <div class="ib-timer-zone">
+            <div class="ib-timer-info">
+              <span class="ib-timer-label">TEMPO DE POSICIONAMENTO DA TURMA:</span>
+              <span id="ib-timer-text-3" class="ib-timer-digit">5s</span>
+            </div>
+            <div class="ib-timer-track">
+              <div id="ib-timer-bar-3" class="ib-timer-fill" style="width: 100%;"></div>
+            </div>
+          </div>
+
+          <!-- Barra de Ações Rápidas -->
+          <div class="ib-actions-row">
+            <button class="btn btn-outline btn-lg" onclick="window.icebreakerSystem.startTimer()" title="Iniciar contagem de 5 segundos">
+              ⏱️ Iniciar Timer (5s)
+            </button>
+            <button id="g3-btn-reveal" class="btn btn-warning btn-lg" onclick="window.icebreakerSystem.revealGame3()" title="Mostrar se é Engenheiro (Preventiva) ou Bombeiro (Corretiva)">
+              👁️ Mostrar Resposta
+            </button>
+            <button class="btn btn-primary btn-lg" onclick="window.icebreakerSystem.nextGame3()" title="Avançar para o próximo cenário">
+              ➡️ Próximo Cenário ▶
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Rodapé com Atalhos de Sala de Aula -->
+      <div class="ib-footer-bar">
+        <span class="ib-key-hint"><kbd>0</kbd> Tela Inicial</span>
+        <span class="ib-key-hint"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> Minigames</span>
+        <span class="ib-key-hint"><kbd>Espaço</kbd> Iniciar Timer / Revelar</span>
+        <span class="ib-key-hint"><kbd>→</kbd> Próximo Item</span>
+        <span class="ib-key-hint"><kbd>Esc</kbd> Retornar à Missão</span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="system-toast" class="system-toast">Notificação</div>
+
+  <!-- Scripts -->
+  <script src="js/audio.js"></script>
+  <script src="js/soundtrack.js"></script>
+  <script src="js/wallpaper.js"></script>
+  <script src="js/timer.js"></script>
+  <script src="js/roles.js"></script>
+  <script src="js/stations.js"></script>
+  <script src="js/aria.js"></script>
+  <script src="js/voice-cues.js"></script>
+  <script src="js/vault.js"></script>
+  <script src="js/reveal-stances.js"></script>
+  <script src="js/icebreaker.js"></script>
+  <script src="js/teacher-modal.js"></script>
+  <script src="js/app.js"></script>
+
+</body>
+</html>
