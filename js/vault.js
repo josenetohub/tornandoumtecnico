@@ -22,7 +22,7 @@ class VaultSystem {
     this.bindTumblerEvents();
 
     if (this.isUnlocked) {
-      this.showUnlockedView();
+      this.showUnlockedView(false);
     }
   }
 
@@ -191,9 +191,12 @@ class VaultSystem {
 
       if (window.soundSystem) window.soundSystem.playVaultVictory();
       if (window.voiceCueSystem) window.voiceCueSystem.playVaultUnlockedAudio();
+      if (window.soundtrackSystem && window.soundtrackSystem.isEnabled) {
+        window.soundtrackSystem.playFinalTrack(true);
+      }
 
       this.triggerConfetti();
-      this.showUnlockedView();
+      this.showUnlockedView(false);
 
       if (window.ariaSystem) {
         window.ariaSystem.currentMood = 'success';
@@ -227,7 +230,7 @@ class VaultSystem {
     }
   }
 
-  showUnlockedView() {
+  showUnlockedView(playAudio = true) {
     const lockedPanel = document.getElementById('vault-locked-section');
     const unlockedPanel = document.getElementById('vault-unlocked-section');
 
@@ -241,8 +244,13 @@ class VaultSystem {
       window.slideDeck.updateHeaderProgress();
     }
 
-    if (window.voiceCueSystem) {
-      window.voiceCueSystem.playVaultUnlockedAudio();
+    if (playAudio) {
+      if (window.voiceCueSystem) {
+        window.voiceCueSystem.playVaultUnlockedAudio();
+      }
+      if (window.soundtrackSystem && window.soundtrackSystem.isEnabled) {
+        window.soundtrackSystem.playFinalTrack(true);
+      }
     }
   }
 
@@ -267,6 +275,9 @@ class VaultSystem {
 
     if (window.slideDeck) {
       window.slideDeck.updateHeaderProgress();
+      if (window.soundtrackSystem) {
+        window.soundtrackSystem.onSlideChange(window.slideDeck.currentSlide);
+      }
     }
   }
 

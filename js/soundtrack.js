@@ -5,23 +5,26 @@
  * 
  * Regras Obrigatórias:
  * 1. TELA INICIAL (Slide 1): Trilha "Menu Music.mp3" OBRIGATÓRIA.
- * 2. TELAS DE MISSÃO (Slides 2 a 8): Trilha "Techno game mix.mp3" (~61 min) com minutagem aleatória.
- * 3. Fade In Suave e volume audível garantido.
- * 4. Desbloqueio universal sem conflito de evento no primeiro clique do usuário.
+ * 2. TELAS DE MISSÃO (Slides 2 a 8 bloqueado): Trilha "Techno game mix.mp3" (~61 min) com minutagem aleatória.
+ * 3. TELA FINAL DOS CONFETES (Slide 8 desbloqueado / Aula da Saudade): Trilha "Final screen.mp3".
+ * 4. Fade In Suave, ducking automático durante locuções/vídeos e volume audível garantido.
  */
 
 class SoundtrackSystem {
   constructor() {
     this.menuTrackPath = 'musicas/Menu Music.mp3';
     this.missionTrackPath = 'musicas/Techno game mix.mp3';
+    this.finalTrackPath = 'musicas/Final screen.mp3';
 
     this.menuAudio = null;
     this.missionAudio = null;
+    this.finalAudio = null;
     this.activeAudio = null;
-    this.currentTrackType = 'menu'; // 'menu' (Slide 1) | 'mission' (Slides 2..8)
+    this.currentTrackType = 'menu'; // 'menu' (Slide 1) | 'mission' (Slides 2..8 bloqueado) | 'final' (Slide 8 desbloqueado)
 
     this.missionTotalDuration = 3654; // ~01:00:54 em segundos
     this.menuTotalDuration = 220;     // ~03:40 em segundos
+    this.finalTotalDuration = 935;    // atualizado via loadedmetadata
 
     // Volume padrão saudável e audível (0.40 = 40%)
     this.baseVolume = 0.40;
@@ -64,6 +67,17 @@ class SoundtrackSystem {
     elMission.preload = 'auto';
     this.missionAudio = elMission;
 
+    // 3. Vincula elemento da tela final (confetes / Aula da Saudade) ou cria
+    let elFinal = document.getElementById('bgm-final-audio');
+    if (!elFinal) {
+      elFinal = new Audio(encodeURI(this.finalTrackPath));
+      elFinal.id = 'bgm-final-audio';
+      document.body.appendChild(elFinal);
+    }
+    elFinal.loop = true;
+    elFinal.preload = 'auto';
+    this.finalAudio = elFinal;
+
     // Metadados de duração
     this.missionAudio.addEventListener('loadedmetadata', () => {
       if (this.missionAudio.duration && !isNaN(this.missionAudio.duration)) {
@@ -79,6 +93,13 @@ class SoundtrackSystem {
       this.updateTimestampDisplay();
     });
 
+    this.finalAudio.addEventListener('loadedmetadata', () => {
+      if (this.finalAudio.duration && !isNaN(this.finalAudio.duration)) {
+        this.finalTotalDuration = this.finalAudio.duration;
+      }
+      this.updateTimestampDisplay();
+    });
+
     // Atualização de tempo
     this.menuAudio.addEventListener('timeupdate', () => {
       if (this.currentTrackType === 'menu') this.updateTimestampDisplay();
@@ -88,7 +109,11 @@ class SoundtrackSystem {
       if (this.currentTrackType === 'mission') this.updateTimestampDisplay();
     });
 
-    [this.menuAudio, this.missionAudio].forEach(audio => {
+    this.finalAudio.addEventListener('timeupdate', () => {
+      if (this.currentTrackType === 'final') this.updateTimestampDisplay();
+    });
+
+    [this.menuAudio, this.missionAudio, this.finalAudio].forEach(audio => {
       audio.addEventListener('play', () => this.updateUI());
       audio.addEventListener('pause', () => this.updateUI());
       audio.addEventListener('error', (e) => {
@@ -96,12 +121,17 @@ class SoundtrackSystem {
       });
     });
 
-    // Determina a faixa conforme o slide atual
+    // Determina a faixa conforme o slide atual e estado do cofre
     const curSlide = window.slideDeck ? window.slideDeck.currentSlide : 1;
-    if (curSlide === 1) {
+    const desiredTrack = this.getDesiredTrackType(curSlide);
+    if (desiredTrack === 'menu') {
       this.activeAudio = this.menuAudio;
       this.currentTrackType = 'menu';
       this.playMenuTrack(false);
+    } else if (desiredTrack === 'final') {
+      this.activeAudio = this.finalAudio;
+      this.currentTrackType = 'final';
+      this.playFinalTrack(false);
     } else {
       this.activeAudio = this.missionAudio;
       this.currentTrackType = 'mission';
@@ -112,9 +142,23 @@ class SoundtrackSystem {
     this.updateUI();
   }
 
+  getDesiredTrackType(slideNumber) {
+    if (slideNumber === 1) return 'menu';
+    if (slideNumber === 8 && window.vaultSystem && window.vaultSystem.isUnlocked) return 'final';
+    return 'mission';
+  }
+
+  getAudioByType(trackType) {
+    if (trackType === 'menu') return this.menuAudio;
+    if (trackType === 'final') return this.finalAudio;
+    return this.missionAudio;
+  }
+
   getEffectiveVolume() {
     if (!this.isEnabled) return 0;
-    if (this.isDucked) return Math.min(0.04, this.baseVolume * 0.12);
+    if (this.isDucked || (window.voiceCueSystem && window.voiceCueSystem.isPlaying)) {
+      return Math.min(0.03, this.baseVolume * 0.08);
+    }
     return this.baseVolume;
   }
 
@@ -161,6 +205,9 @@ class SoundtrackSystem {
     if (this.missionAudio && !this.missionAudio.paused) {
       this.fadeOutAndPause(this.missionAudio, 400);
     }
+    if (this.finalAudio && !this.finalAudio.paused) {
+      this.fadeOutAndPause(this.finalAudio, 400);
+    }
 
     this.activeAudio = this.menuAudio;
     this.currentTrackType = 'menu';
@@ -170,13 +217,17 @@ class SoundtrackSystem {
     }
 
     const targetVol = this.getEffectiveVolume();
-    this.menuAudio.volume = Math.min(0.15, targetVol);
+    this.menuAudio.volume = this.isDucked ? targetVol : Math.min(0.15, targetVol);
 
     const playPromise = this.menuAudio.play();
     if (playPromise !== undefined) {
       playPromise.then(() => {
         this.hasUnlockedAutoplay = true;
-        this.fadeInVolume(this.menuAudio, 1200);
+        if (!this.isDucked) {
+          this.fadeInVolume(this.menuAudio, 1200);
+        } else {
+          this.menuAudio.volume = this.getEffectiveVolume();
+        }
         this.updateUI();
       }).catch(err => {
         // Autoplay bloqueado pelo navegador até o primeiro clique
@@ -185,12 +236,15 @@ class SoundtrackSystem {
     }
   }
 
-  // Toca Techno Game Mix (Slides 2 a 8) com minutagem aleatória e Fade In
+  // Toca Techno Game Mix (Slides 2 a 8 bloqueado) com minutagem aleatória e Fade In
   playMissionTrack(jumpRandom = true) {
     if (!this.missionAudio) return;
 
     if (this.menuAudio && !this.menuAudio.paused) {
       this.fadeOutAndPause(this.menuAudio, 400);
+    }
+    if (this.finalAudio && !this.finalAudio.paused) {
+      this.fadeOutAndPause(this.finalAudio, 400);
     }
 
     this.activeAudio = this.missionAudio;
@@ -201,13 +255,57 @@ class SoundtrackSystem {
     }
 
     const targetVol = this.getEffectiveVolume();
-    this.missionAudio.volume = Math.min(0.15, targetVol);
+    this.missionAudio.volume = this.isDucked ? targetVol : Math.min(0.15, targetVol);
 
     const playPromise = this.missionAudio.play();
     if (playPromise !== undefined) {
       playPromise.then(() => {
         this.hasUnlockedAutoplay = true;
-        this.fadeInVolume(this.missionAudio, 1400);
+        if (!this.isDucked) {
+          this.fadeInVolume(this.missionAudio, 1400);
+        } else {
+          this.missionAudio.volume = this.getEffectiveVolume();
+        }
+        this.updateUI();
+      }).catch(err => {
+        // Autoplay bloqueado pelo navegador até o primeiro clique
+        this.updateUI();
+      });
+    }
+  }
+
+  // Toca Final Screen (Tela Final dos Confetes / Aula da Saudade) com Fade In
+  playFinalTrack(fromStart = false) {
+    if (!this.finalAudio) return;
+
+    if (this.menuAudio && !this.menuAudio.paused) {
+      this.fadeOutAndPause(this.menuAudio, 400);
+    }
+    if (this.missionAudio && !this.missionAudio.paused) {
+      this.fadeOutAndPause(this.missionAudio, 400);
+    }
+
+    this.activeAudio = this.finalAudio;
+    this.currentTrackType = 'final';
+
+    if (fromStart) {
+      try { this.finalAudio.currentTime = 0; } catch (e) {}
+    }
+
+    const isSpeechActive = this.isDucked || (window.voiceCueSystem && window.voiceCueSystem.isPlaying);
+    const targetVol = this.getEffectiveVolume();
+    this.finalAudio.volume = isSpeechActive ? targetVol : Math.min(0.15, targetVol);
+
+    const playPromise = this.finalAudio.play();
+    if (playPromise !== undefined) {
+      playPromise.then(() => {
+        this.hasUnlockedAutoplay = true;
+        const stillDucked = this.isDucked || (window.voiceCueSystem && window.voiceCueSystem.isPlaying);
+        if (!stillDucked) {
+          this.fadeInVolume(this.finalAudio, 1400);
+        } else {
+          this.finalAudio.volume = this.getEffectiveVolume();
+        }
         this.updateUI();
       }).catch(err => {
         // Autoplay bloqueado pelo navegador até o primeiro clique
@@ -227,7 +325,7 @@ class SoundtrackSystem {
       return;
     }
 
-    let current = Math.min(0.12, targetVol);
+    let current = Math.min(audio.volume || 0.04, targetVol);
     audio.volume = current;
 
     const stepMs = 50;
@@ -290,9 +388,14 @@ class SoundtrackSystem {
       return;
     }
 
-    if (slideNumber === 1) {
+    const desiredTrack = this.getDesiredTrackType(slideNumber);
+    if (desiredTrack === 'menu') {
       if (this.currentTrackType !== 'menu' || (this.menuAudio && this.menuAudio.paused)) {
         this.playMenuTrack(false);
+      }
+    } else if (desiredTrack === 'final') {
+      if (this.currentTrackType !== 'final' || (this.finalAudio && this.finalAudio.paused)) {
+        this.playFinalTrack(false);
       }
     } else {
       if (this.currentTrackType !== 'mission' || (this.missionAudio && this.missionAudio.paused)) {
@@ -305,7 +408,8 @@ class SoundtrackSystem {
   // Alterna Play / Pause manualmente (sem conflito com handlers de toque)
   togglePlay() {
     const curSlide = window.slideDeck ? window.slideDeck.currentSlide : 1;
-    const audio = curSlide === 1 ? this.menuAudio : this.missionAudio;
+    const desiredTrack = this.getDesiredTrackType(curSlide);
+    const audio = this.getAudioByType(desiredTrack);
     if (!audio) return;
 
     if (!audio.paused) {
@@ -313,8 +417,10 @@ class SoundtrackSystem {
       this.isEnabled = false;
     } else {
       this.isEnabled = true;
-      if (curSlide === 1) {
+      if (desiredTrack === 'menu') {
         this.playMenuTrack(false);
+      } else if (desiredTrack === 'final') {
+        this.playFinalTrack(false);
       } else {
         this.playMissionTrack(false);
       }
@@ -338,12 +444,11 @@ class SoundtrackSystem {
     localStorage.setItem('op_reboot_bgm_vol', this.baseVolume.toString());
     const eff = this.getEffectiveVolume();
 
-    if (this.menuAudio && !this.menuAudio.paused && !this.isDucked) {
-      this.menuAudio.volume = eff;
-    }
-    if (this.missionAudio && !this.missionAudio.paused && !this.isDucked) {
-      this.missionAudio.volume = eff;
-    }
+    [this.menuAudio, this.missionAudio, this.finalAudio].forEach(audio => {
+      if (audio && !audio.paused && !this.isDucked) {
+        audio.volume = eff;
+      }
+    });
     this.updateUI();
   }
 
@@ -355,8 +460,9 @@ class SoundtrackSystem {
       this.fadeTimer = null;
     }
     const eff = this.getEffectiveVolume();
-    if (this.menuAudio && !this.menuAudio.paused) this.menuAudio.volume = eff;
-    if (this.missionAudio && !this.missionAudio.paused) this.missionAudio.volume = eff;
+    [this.menuAudio, this.missionAudio, this.finalAudio].forEach(audio => {
+      if (audio) audio.volume = eff;
+    });
   }
 
   unduck() {
@@ -379,10 +485,13 @@ class SoundtrackSystem {
 
       if (this.isEnabled) {
         const curSlide = window.slideDeck ? window.slideDeck.currentSlide : 1;
-        const active = curSlide === 1 ? this.menuAudio : this.missionAudio;
+        const desiredTrack = this.getDesiredTrackType(curSlide);
+        const active = this.getAudioByType(desiredTrack);
         if (active && active.paused) {
-          if (curSlide === 1) {
+          if (desiredTrack === 'menu') {
             this.playMenuTrack(false);
+          } else if (desiredTrack === 'final') {
+            this.playFinalTrack(false);
           } else {
             this.playMissionTrack(false);
           }
@@ -402,6 +511,10 @@ class SoundtrackSystem {
     if (this.currentTrackType === 'menu') {
       const cur = this.formatTime(this.menuAudio ? this.menuAudio.currentTime : 0);
       const tot = this.formatTime(this.menuAudio && this.menuAudio.duration ? this.menuAudio.duration : this.menuTotalDuration);
+      timeBadge.textContent = `${cur} / ${tot}`;
+    } else if (this.currentTrackType === 'final') {
+      const cur = this.formatTime(this.finalAudio ? this.finalAudio.currentTime : 0);
+      const tot = this.formatTime(this.finalAudio && this.finalAudio.duration ? this.finalAudio.duration : this.finalTotalDuration);
       timeBadge.textContent = `${cur} / ${tot}`;
     } else {
       const cur = this.formatTime(this.missionAudio ? this.missionAudio.currentTime : 0);
@@ -439,6 +552,9 @@ class SoundtrackSystem {
         if (this.currentTrackType === 'menu') {
           statusBadge.textContent = 'MENU MUSIC ATIVA';
           statusBadge.className = 'tech-badge badge-success';
+        } else if (this.currentTrackType === 'final') {
+          statusBadge.textContent = 'FINAL SCREEN ATIVA';
+          statusBadge.className = 'tech-badge badge-warning';
         } else {
           statusBadge.textContent = 'TECHNO GAME MIX ATIVO';
           statusBadge.className = 'tech-badge badge-info';
@@ -452,6 +568,8 @@ class SoundtrackSystem {
     if (nameLabel) {
       if (this.currentTrackType === 'menu') {
         nameLabel.textContent = 'Menu Music (Trilha Oficial da Tela Inicial)';
+      } else if (this.currentTrackType === 'final') {
+        nameLabel.textContent = 'Final Screen (Aula da Saudade & Confetes)';
       } else {
         nameLabel.textContent = 'Techno Game Mix (Minutagem Aleatória)';
       }
@@ -474,7 +592,9 @@ class SoundtrackSystem {
     if (topbarMusicBtn) {
       if (isPlaying) {
         topbarMusicBtn.className = 'icon-btn active';
-        topbarMusicBtn.title = this.currentTrackType === 'menu' ? 'Menu Music Tocando' : 'Techno Game Mix Tocando';
+        if (this.currentTrackType === 'menu') topbarMusicBtn.title = 'Menu Music Tocando';
+        else if (this.currentTrackType === 'final') topbarMusicBtn.title = 'Final Screen Tocando';
+        else topbarMusicBtn.title = 'Techno Game Mix Tocando';
         topbarMusicBtn.innerHTML = '🎵';
       } else {
         topbarMusicBtn.className = 'icon-btn muted';

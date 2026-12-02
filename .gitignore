@@ -1,0 +1,17 @@
+# Arquivos de Sistema e Thumbnails
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+
+# Logs e Arquivos Temporários
+*.log
+*.tmp
+*.temp
+
+# Configurações de IDEs / Editores
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
